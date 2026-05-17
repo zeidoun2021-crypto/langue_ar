@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة محمد زايد | تعليم العربية - جميع المستويات A1 إلى C2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', 'Segoe UI', sans-serif;
+            background: linear-gradient(145deg, #0f2b3d 0%, #1a4a6f 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: auto; }
+        .main-header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2));
+            border-radius: 60px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,215,0,0.4);
+        }
+        .main-header h1 { font-size: 1.6rem; background: linear-gradient(135deg, #f9d423, #f39c12); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stats-panel {
+            background: rgba(30,60,114,0.9);
+            border-radius: 50px;
+            padding: 12px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stat-item { background: rgba(0,0,0,0.3); padding: 6px 18px; border-radius: 40px; }
+        .level-badge { background: linear-gradient(135deg, #f39c12, #e67e22); color: #1e2a3a; padding: 6px 18px; border-radius: 40px; font-weight: bold; }
+        .score-badge { background: #2ecc71; padding: 6px 18px; border-radius: 40px; font-weight: bold; }
+        .reset-btn { background: #e74c3c; border: none; padding: 6px 20px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; }
+        
+        .level-selector {
+            background: rgba(0,0,0,0.3);
+            border-radius: 50px;
+            padding: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .level-selector button {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+        .level-selector button.active-level { background: #f39c12; color: #1e2a3a; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; justify-content: center; flex-wrap: wrap; }
+        .tab-btn { background: rgba(255,255,255,0.1); border: none; padding: 10px 28px; border-radius: 50px; color: white; cursor: pointer; }
+        .tab-btn.active { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .tab-content { display: none; background: rgba(255,255,255,0.08); border-radius: 40px; padding: 30px; }
+        .tab-content.active-tab { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .question-card { background: rgba(0,0,0,0.4); border-radius: 25px; padding: 20px; margin-bottom: 15px; border-right: 4px solid #f39c12; }
+        .options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .option { background: rgba(255,255,255,0.1); padding: 6px 18px; border-radius: 40px; cursor: pointer; }
+        .option.selected { background: #f39c12; color: #1e2a3a; }
+        .btn { background: linear-gradient(135deg, #f39c12, #e67e22); border: none; padding: 10px 35px; border-radius: 50px; color: white; cursor: pointer; margin-top: 20px; }
+        
+        .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-top: 20px; }
+        .lesson-card { background: rgba(0,0,0,0.4); border-radius: 25px; padding: 20px; border-right: 4px solid #f39c12; }
+        .lesson-card.completed { border-right-color: #2ecc71; background: rgba(46,204,113,0.15); }
+        .lesson-title { color: #f9d423; font-weight: bold; margin-bottom: 10px; }
+        .exercises { background: rgba(0,0,0,0.3); border-radius: 20px; padding: 15px; margin-top: 12px; }
+        .exercise-item { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        
+        .certificate-container { background: #1a3a2a; border-radius: 50px; padding: 30px; text-align: center; }
+        .certificate {
+            background: linear-gradient(135deg, #fff, #fef9e6);
+            color: #1e2a3a;
+            padding: 40px;
+            border-radius: 30px;
+            margin: 20px 0;
+            display: none;
+            border: 6px double #b8860b;
+        }
+        .certificate.show { display: block; }
+        .certificate .student-name { font-size: 1.4rem; font-weight: bold; border-bottom: 2px solid #b8860b; display: inline-block; margin: 15px 0; padding: 0 15px; }
+        .signature-line { margin-top: 25px; display: flex; justify-content: space-between; }
+        @media print { .stats-panel, .tabs, .level-selector, .certificate-container button, .reset-btn { display: none; } .certificate { margin: 0; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-header">
+        <h1>🏆 منصة محمد زايد للتكنولوجيات الحاسوبية 🏆</h1>
+        <p>قسم تعليم اللغة العربية - تونس | المستويات A1 - A2 - B1 - B2 - C1 - C2</p>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat-item">👤 <strong id="studentNameDisplay">طالب جديد</strong></div>
+        <div class="stat-item level-badge" id="levelDisplay">المستوى: غير محدد</div>
+        <div class="stat-item score-badge" id="scoreDisplay">⭐ 0</div>
+        <button class="reset-btn" onclick="clearAllStudentData()">🗑️ اختبار جديد - مسح كامل</button>
+    </div>
+
+    <div class="level-selector" id="levelSelector">
+        <button data-level="A1">A1 - مبتدئ</button>
+        <button data-level="A2">A2 - أساسي</button>
+        <button data-level="B1">B1 - متوسط</button>
+        <button data-level="B2">B2 - فوق متوسط</button>
+        <button data-level="C1">C1 - متقدم</button>
+        <button data-level="C2">C2 - متقن</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('placement')">📝 اختبار تحديد المستوى</button>
+        <button class="tab-btn" onclick="showTab('lessons')">📚 الدروس والتمارين</button>
+        <button class="tab-btn" onclick="showTab('certificate')">🎓 الشهادة</button>
+    </div>
+
+    <div id="placementTab" class="tab-content active-tab">
+        <h2>📝 اختبار تحديد المستوى (A1 إلى C2)</h2>
+        <p>أجب عن الأسئلة لتحديد مستواك الحقيقي</p>
+        <div id="placementQuestions"></div>
+        <button class="btn" onclick="submitPlacementTest()">🎯 احسب مستواي</button>
+        <div id="placementFeedback" style="margin-top:15px; padding:15px; background:rgba(0,0,0,0.3); border-radius:30px; display:none;"></div>
+    </div>
+
+    <div id="lessonsTab" class="tab-content">
+        <h2 id="lessonsTitle">📚 الدروس والتمارين</h2>
+        <div id="lessonsContainer"></div>
+        <button class="btn" onclick="checkLevelCompletion()" style="margin-top:20px;">🏆 تحقق من جاهزيتي للشهادة</button>
+        <div id="levelFeedback" style="margin-top:15px; padding:15px; background:rgba(0,0,0,0.3); border-radius:30px; display:none;"></div>
+    </div>
+
+    <div id="certificateTab" class="tab-content">
+        <div class="certificate-container">
+            <div id="certificatePreview" class="certificate">
+                <div style="font-size:1rem;">منصة محمد زايد للتكنولوجيات الحاسوبية</div>
+                <h3>قسم تعليم اللغة العربية - تونس</h3>
+                <h3>شهادة إتقان اللغة العربية</h3>
+                <div class="student-name" id="certStudentName">............</div>
+                <p>قد أتم بنجاح مستوى <strong id="certLevel">...</strong></p>
+                <p>مجموع النقاط: <strong id="certPoints">0</strong></p>
+                <div id="certMotivation" style="background:#f0f0f0; padding:10px; border-radius:15px; margin:15px 0;"></div>
+                <div>التاريخ: <span id="certDate"></span></div>
+                <div class="signature-line"><div>المدير: <strong>محمد زايد</strong></div><div>الختم: _________</div></div>
+            </div>
+            <button class="btn" onclick="generateCertificate()">🎓 إصدار الشهادة</button>
+            <button class="btn" onclick="printCertificate()" style="background:#2ecc71;">🖨️ طباعة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================= أسئلة تحديد المستوى =======================
+    const placementQ = [
+        { q: "ما معنى 'بيت'؟", opts: ["مدرسة", "منزل", "مسجد"], level: "A1", correct: 1 },
+        { q: "أنا ... إلى المدرسة", opts: ["يذهب", "أذهب", "ذهبت"], level: "A1", correct: 1 },
+        { q: "جمع 'كتاب'؟", opts: ["كتب", "كتابات", "كتابين"], level: "A2", correct: 0 },
+        { q: "ما معنى 'الطائر يغرد'؟", opts: ["يطير", "يصوت", "يأكل"], level: "A2", correct: 1 },
+        { q: "مرادف 'جميل'؟", opts: ["قبيح", "رائع", "سيء"], level: "B1", correct: 1 },
+        { q: "ضد 'النهار'؟", opts: ["الليل", "الصباح", "المساء"], level: "A1", correct: 0 },
+        { q: "معنى 'يُسافر' في الماضي؟", opts: ["يسافر", "سافر", "سيسافر"], level: "B1", correct: 1 },
+        { q: "ما معنى 'استقبل'؟", opts: ["ودع", "رحب", "غادر"], level: "B2", correct: 1 },
+        { q: "مرادف 'يتألق'؟", opts: ["يخفت", "يسطع", "يختفي"], level: "B2", correct: 1 },
+        { q: "ما معنى 'تباين'؟", opts: ["اتفاق", "اختلاف", "تشابه"], level: "C1", correct: 1 },
+        { q: "مرادف 'ازدهار'؟", opts: ["تراجع", "تقدم", "انهيار"], level: "C1", correct: 1 },
+        { q: "ما معنى 'استنباط'؟", opts: ["استنتاج", "إهمال", "تجاهل"], level: "C2", correct: 0 }
+    ];
+
+    // ======================= جميع المستويات مع الدروس والتمارين =======================
+    const allLevels = {
+        A1: { name: "المبتدئ (A1)", required: 4, points: 10, levelPoints: 40,
+            lessons: [
+                { title: "الحروف الأبجدية", content: "تعلم الحروف من أ إلى ي", ex: [{ q: "كم عدد الحروف العربية؟", opts: ["28","29","30"], correct:0 }] },
+                { title: "التحيات والتعارف", content: "السلام عليكم، كيف حالك؟", ex: [{ q: "التحية الإسلامية؟", opts: ["مرحباً","السلام عليكم","أهلاً"], correct:1 }] },
+                { title: "الألوان والأرقام", content: "أحمر، أزرق، أصفر", ex: [{ q: "لون التفاح الأحمر؟", opts: ["أحمر","أزرق","أصفر"], correct:0 }] },
+                { title: "أفراد الأسرة", content: "أب، أم، أخ، أخت", ex: [{ q: "والد الأب؟", opts: ["الجد","العم","الخال"], correct:0 }] }
+            ]},
+        A2: { name: "الأساسي (A2)", required: 4, points: 10, levelPoints: 40,
+            lessons: [
+                { title: "وصف الأشخاص", content: "طويل، قصير، جميل", ex: [{ q: "ضد 'طويل'؟", opts: ["جميل","قصير","كبير"], correct:1 }] },
+                { title: "التسوق", content: "كم سعر هذا؟ أريد شراء...", ex: [{ q: "سؤال عن السعر؟", opts: ["أين","كم","متى"], correct:1 }] },
+                { title: "الوقت", content: "الساعة الثالثة، يوم الاثنين", ex: [{ q: "شهور السنة؟", opts: ["12","10","8"], correct:0 }] },
+                { title: "الصحة", content: "رأس، يد، قدم، عين", ex: [{ q: "بماذا نرى؟", opts: ["أذن","عين","أنف"], correct:1 }] }
+            ]},
+        B1: { name: "المتوسط (B1)", required: 4, points: 15, levelPoints: 60,
+            lessons: [
+                { title: "السفر", content: "تذكرة، مطار، قطار", ex: [{ q: "مكان صعود الطائرة؟", opts: ["مطار","محطة","ميناء"], correct:0 }] },
+                { title: "العمل", content: "طبيب، مهندس، معلم", ex: [{ q: "من يعالج المرضى؟", opts: ["مهندس","معلم","طبيب"], correct:2 }] },
+                { title: "التعبير عن الرأي", content: "أعتقد أن...", ex: [{ q: "عبارة الرأي؟", opts: ["آكل","أعتقد","أنام"], correct:1 }] },
+                { title: "الماضي", content: "الأسبوع الماضي، قبل سنة", ex: [{ q: "'أكل' في الماضي؟", opts: ["آكل","أكل","سآكل"], correct:1 }] }
+            ]},
+        B2: { name: "فوق المتوسط (B2)", required: 4, points: 15, levelPoints: 60,
+            lessons: [
+                { title: "البيئة", content: "تلوث، إعادة تدوير، طاقة", ex: [{ q: "مشكلة البيئة الرئيسية؟", opts: ["تلوث","تعليم","صحة"], correct:0 }] },
+                { title: "الكتابة الرسمية", content: "بريد إلكتروني رسمي", ex: [{ q: "بداية بريد رسمي؟", opts: ["مرحباً","عزيزي","سلام"], correct:1 }] },
+                { title: "الأخبار", content: "سياسة، اقتصاد، رياضة", ex: [{ q: "متابعة الأخبار؟", opts: ["فيلم","قناة إخبارية","مسلسل"], correct:1 }] },
+                { title: "الحوار", content: "مناظرة، إقناع", ex: [{ q: "فن إقناع الآخرين؟", opts: ["جدال","مناظرة","شجار"], correct:1 }] }
+            ]},
+        C1: { name: "المتقدم (C1)", required: 4, points: 20, levelPoints: 80,
+            lessons: [
+                { title: "التحليل الأدبي", content: "نقد أدبي، بلاغة", ex: [{ q: "علم البلاغة؟", opts: ["تحسين الكلام","علم الأرقام","علم النبات"], correct:0 }] },
+                { title: "النحو المتقدم", content: "إعراب، بناء", ex: [{ q: "ما هو النحو؟", opts: ["قواعد اللغة","مفردات","أصوات"], correct:0 }] },
+                { title: "البلاغة", content: "تشبيه، استعارة", ex: [{ q: "الاستعارة؟", opts: ["تشبيه بليغ","تعبير حقيقي","تعبير مجازي"], correct:0 }] },
+                { title: "النقد", content: "اتجاهات نقدية", ex: [{ q: "المدرسة الكلاسيكية؟", opts: ["تتبع القدماء","تهتم بالجديد","ترفض القواعد"], correct:0 }] }
+            ]},
+        C2: { name: "المتقن (C2)", required: 4, points: 20, levelPoints: 80,
+            lessons: [
+                { title: "الإبداع الأدبي", content: "كتابة إبداعية", ex: [{ q: "الإبداع الأدبي؟", opts: ["كتابة أصلية","نسخ","ترجمة"], correct:0 }] },
+                { title: "البحث العلمي", content: "منهجية، توثيق", ex: [{ q: "المنهج العلمي؟", opts: ["خطوات منظمة","عشوائية","اجتهاد"], correct:0 }] },
+                { title: "الخطابة", content: "فن الخطابة، إلقاء", ex: [{ q: "فن الخطابة؟", opts: ["إلقاء الخطب","كتابة الشعر","سرد القصص"], correct:0 }] },
+                { title: "فقه اللغة", content: "تطور اللغة، اشتقاق", ex: [{ q: "فقه اللغة؟", opts: ["تطور اللغة","النحو","الصرف"], correct:0 }] }
+            ]}
+    };
+
+    // بيانات الطالب
+    let student = JSON.parse(localStorage.getItem('arabicStudent')) || {
+        name: "", level: null, placementAnswers: new Array(placementQ.length).fill(null), completedLessons: [], points: 0
+    };
+
+    let currentLevel = "A1";
+
+    function renderPlacement() {
+        const container = document.getElementById('placementQuestions');
+        if (!container) return;
+        container.innerHTML = '';
+        placementQ.forEach((q, i) => {
+            container.innerHTML += `
+                <div class="question-card">
+                    <div class="question-text">${i+1}. ${q.q}</div>
+                    <div class="options">
+                        ${q.opts.map((opt, oi) => `<div class="option ${student.placementAnswers[i] === oi ? 'selected' : ''}" onclick="selectAnswer(${i}, ${oi})">${opt}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    window.selectAnswer = function(q, opt) {
+        student.placementAnswers[q] = opt;
+        localStorage.setItem('arabicStudent', JSON.stringify(student));
+        renderPlacement();
+    };
+
+    function calculateLevel() {
+        let scores = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
+        placementQ.forEach((q, i) => {
+            if (student.placementAnswers[i] !== null && student.placementAnswers[i] === q.correct) scores[q.level]++;
+        });
+        if (scores.C2 >= 2) return "C2";
+        if (scores.C1 >= 2) return "C1";
+        if (scores.B2 >= 2) return "B2";
+        if (scores.B1 >= 2) return "B1";
+        if (scores.A2 >= 2) return "A2";
+        return "A1";
+    }
+
+    window.submitPlacementTest = function() {
+        if (student.placementAnswers.some(a => a === null)) { alert("أجب عن جميع الأسئلة!"); return; }
+        let level = calculateLevel();
+        student.level = level;
+        student.points = 50;
+        let name = prompt("أدخل اسمك:", student.name || "................");
+        if (name) student.name = name;
+        localStorage.setItem('arabicStudent', JSON.stringify(student));
+        document.getElementById('levelDisplay').innerHTML = `المستوى: ${allLevels[level].name}`;
+        document.getElementById('studentNameDisplay').innerText = student.name;
+        document.getElementById('scoreDisplay').innerHTML = `⭐ ${student.points}`;
+        document.getElementById('placementFeedback').style.display = 'block';
+        document.getElementById('placementFeedback').innerHTML = `🎯 مستواك: ${allLevels[level].name}\n⭐ نقاط الاختبار: 50/50\nانتقل إلى الدروس!`;
+        setTimeout(() => { showTab('lessons'); renderLessons(level); }, 1500);
+    };
+
+    function renderLessons(level) {
+        currentLevel = level;
+        const data = allLevels[level];
+        const completedCount = student.completedLessons.filter(k => k.startsWith(level)).length;
+        document.getElementById('lessonsTitle').innerHTML = `📚 ${data.name} - أكمل ${data.required} دروساً`;
+        const container = document.getElementById('lessonsContainer');
+        container.innerHTML = '<div class="lessons-grid"></div>';
+        const grid = container.querySelector('.lessons-grid');
+        data.lessons.forEach((lesson, idx) => {
+            const key = `${level}-${idx}`;
+            const done = student.completedLessons.includes(key);
+            let exHtml = '';
+            lesson.ex.forEach((ex, exi) => {
+                exHtml += `<div class="exercise-item"><div class="exercise-question">❓ ${ex.q}</div><div class="options">${ex.opts.map((opt, oi) => `<div class="option" onclick="answerExercise('${key}', ${exi}, ${oi}, ${ex.correct}, ${data.points})">${opt}</div>`).join('')}</div><div id="exfb-${key}-${exi}" style="font-size:0.8rem;"></div></div>`;
+            });
+            grid.innerHTML += `<div class="lesson-card ${done ? 'completed' : ''}" id="lesson-${key}"><div class="lesson-title">📖 ${lesson.title}</div><div class="lesson-content">${lesson.content}</div><div class="exercises">${exHtml}</div><div class="lesson-status">${done ? `✅ مكتمل +${data.points}` : '⏳ لم يكتمل'}</div></div>`;
+        });
+        let total = student.points;
+        document.getElementById('scoreDisplay').innerHTML = `⭐ ${total}`;
+    }
+
+    window.answerExercise = function(key, exIdx, selected, correct, points) {
+        if (student.completedLessons.includes(key)) { alert("الدرس مكتمل!"); return; }
+        if (selected === correct) {
+            student.completedLessons.push(key);
+            student.points += points;
+            localStorage.setItem('arabicStudent', JSON.stringify(student));
+            document.getElementById(`lesson-${key}`).classList.add('completed');
+            document.getElementById(`lesson-${key}`).querySelector('.lesson-status').innerHTML = `✅ مكتمل +${points}`;
+            renderLessons(currentLevel);
+            alert(`🎉 صحيح! +${points} نقطة`);
+        } else { alert("❌ خطأ، حاول مرة أخرى"); }
+    };
+
+    function checkLevelCompletion() {
+        if (!student.level) { alert("أجرِ اختبار المستوى أولاً!"); return; }
+        const data = allLevels[student.level];
+        const done = student.completedLessons.filter(k => k.startsWith(student.level)).length;
+        if (done >= data.required) { alert(`🎉 أكملت ${data.name}! انتقل للشهادة.`); showTab('certificate'); }
+        else { alert(`📊 تقدمك: ${done}/${data.required} درساً`); }
+    }
+
+    function generateCertificate() {
+        if (!student.level) { alert("أجرِ اختبار المستوى أولاً!"); return; }
+        const data = allLevels[student.level];
+        const done = student.completedLessons.filter(k => k.startsWith(student.level)).length;
+        if (done < data.required) { alert(`⚠️ أكمل ${data.required - done} دروساً أولاً!`); return; }
+        document.getElementById('certStudentName').innerText = student.name;
+        document.getElementById('certLevel').innerHTML = data.name;
+        document.getElementById('certPoints').innerText = `${student.points}/${50 + data.levelPoints}`;
+        document.getElementById('certMotivation').innerHTML = `🎉 تهانينا! أتقنت مستوى ${data.name} بنجاح`;
+        document.getElementById('certDate').innerText = new Date().toLocaleDateString('ar-EG');
+        document.getElementById('certificatePreview').classList.add('show');
+        alert("🎓 شهادتك جاهزة!");
+    }
+
+    function printCertificate() { window.print(); }
+
+    // ======================= دالة مسح جميع بيانات الطالب (الاختبار الجديد) =======================
+    window.clearAllStudentData = function() {
+        if (confirm("⚠️ هل أنت متأكد؟ سيتم مسح جميع بيانات الطالب الحالي:\n- الإجابات\n- النقاط\n- الدروس المكتملة\n- المستوى\n\nسيبدأ اختبار جديد.")) {
+            student = {
+                name: "",
+                level: null,
+                placementAnswers: new Array(placementQ.length).fill(null),
+                completedLessons: [],
+                points: 0
+            };
+            localStorage.setItem('arabicStudent', JSON.stringify(student));
+            renderPlacement();
+            document.getElementById('levelDisplay').innerHTML = "المستوى: غير محدد";
+            document.getElementById('studentNameDisplay').innerText = "طالب جديد";
+            document.getElementById('scoreDisplay').innerHTML = "⭐ 0";
+            document.getElementById('placementFeedback').style.display = "none";
+            document.getElementById('levelFeedback').style.display = "none";
+            document.getElementById('certificatePreview').classList.remove('show');
+            showTab('placement');
+            alert("✅ تم مسح جميع البيانات! يمكن للطالب الجديد بدء الاختبار.");
+        }
+    };
+
+    function showTab(tab) {
+        document.getElementById('placementTab').classList.remove('active-tab');
+        document.getElementById('lessonsTab').classList.remove('active-tab');
+        document.getElementById('certificateTab').classList.remove('active-tab');
+        if (tab === 'placement') document.getElementById('placementTab').classList.add('active-tab');
+        if (tab === 'lessons') { document.getElementById('lessonsTab').classList.add('active-tab'); if (student.level) renderLessons(student.level); }
+        if (tab === 'certificate') document.getElementById('certificateTab').classList.add('active-tab');
+        document.querySelectorAll('.tab-btn').forEach((b, i) => { b.classList.remove('active'); if ((tab === 'placement' && i === 0) || (tab === 'lessons' && i === 1) || (tab === 'certificate' && i === 2)) b.classList.add('active'); });
+    }
+
+    document.querySelectorAll('.level-selector button').forEach(btn => {
+        btn.onclick = () => { if (student.level) renderLessons(btn.dataset.level); };
+    });
+
+    renderPlacement();
+    if (student.name) document.getElementById('studentNameDisplay').innerText = student.name;
+    if (student.level) document.getElementById('levelDisplay').innerHTML = `المستوى: ${allLevels[student.level].name}`;
+    document.getElementById('scoreDisplay').innerHTML = `⭐ ${student.points}`;
+</script>
+</body>
+</html>
